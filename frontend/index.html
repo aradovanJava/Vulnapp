@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- VULN: No Content-Security-Policy header set -->
+    <!-- VULN: No X-Frame-Options header -->
+    <!-- VULN: No X-Content-Type-Options header -->
+    <title>VulnApp — Security Testing Demo</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

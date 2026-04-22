@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+
+  # ─── Application ───────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    networks:
+      - vulnapp-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - vulnapp-net
+
+  # ─── OWASP ZAP ─────────────────────────────────────────────
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    command: zap-full-scan.py -t http://backend:8080 -r /zap/wrk/zap-report.html -J /zap/wrk/zap-report.json --auto
+    volumes:
+      - ./reports:/zap/wrk
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - vulnapp-net
+    profiles:
+      - scan
+
+  # ─── SonarQube ─────────────────────────────────────────────
+  sonarqube:
+    image: sonarqube:10-community
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+    networks:
+      - vulnapp-net
+    profiles:
+      - sonar
+
+networks:
+  vulnapp-net:
+    driver: bridge
+
+volumes:
+  sonarqube_data:
+  sonarqube_logs:

@@ -1,0 +1,19 @@
+# Snyk configuration for VulnApp
+# https://docs.snyk.io/snyk-cli/configure-the-snyk-cli
+
+# Severity threshold — report everything
+severity-threshold: low
+
+# Language settings
+language-settings:
+  java:
+    # Scan all Maven dependencies including transitive
+    allProjects: true
+
+# Files to exclude from scanning
+exclude:
+  global:
+    - node_modules
+    - target
+    - dist
+    - .git
